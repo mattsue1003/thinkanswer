@@ -1,0 +1,437 @@
+import React, { useState } from 'react';
+import { Trophy, ChevronRight, ChevronLeft, Eye, Users, Plus, X, ArrowRightCircle, Info, BookOpen, Flame, Home } from 'lucide-react';
+
+// 內建的 20 個題目與提示詞資料庫
+const questionsData = [
+  {
+    answer: "呼叫器 (B.B.Call)",
+    cluesNormal: ["是一種早期的通訊工具", "體積很小，通常可以夾在腰帶上", "它本身不能用來通話（講話）", "收到訊息時會發出「嗶嗶」聲", "螢幕上只能顯示數字（後來才有英文或中文）", "常見的數字密語「520」代表我愛你"],
+    cluesHard: ["早期通訊", "夾在腰間", "無法通話", "嗶嗶聲", "單純數字", "密語 520"]
+  },
+  {
+    answer: "卡式錄音帶",
+    cluesNormal: ["是一種儲存聲音的媒介", "外殼通常是長方形的塑膠盒", "裡面有捲成兩盤的磁性黑色帶子", "分為 A 面和 B 面，聽完一面要翻面", "如果帶子捲出來，常常需要用原子筆插進齒輪轉回去", "以前常搭配「隨身聽 (Walkman)」一起使用"],
+    cluesHard: ["儲存聲音", "長方塑膠盒", "黑色磁帶", "A 面與 B 面", "原子筆捲帶", "隨身聽"]
+  },
+  {
+    answer: "紅白機 (任天堂)",
+    cluesNormal: ["是一台非常經典的家用電子設備", "於1980年代推出，風靡全球", "機身主要由兩種顏色組成（如其名）", "玩的時候需要插入長方形的「卡匣」", "遊戲如果讀不到，大家常會對著卡匣底部吹氣", "經典遊戲包含《超級瑪利歐兄弟》與《魂斗羅》"],
+    cluesHard: ["家用主機", "1980年代", "雙色機身", "插長方卡匣", "對底部吹氣", "超級瑪利歐"]
+  },
+  {
+    answer: "明星花露水",
+    cluesNormal: ["是一款歷史悠久的台灣經典商品", "綠色的玻璃瓶身，包裝上有一個拉著裙擺的女孩", "聞起來有非常濃郁、獨特的復古香味", "早期常被當作香水使用", "含有高濃度的酒精，也常被用來消毒或醒腦", "以前阿嬤的梳妝台上通常都會有一瓶"],
+    cluesHard: ["台灣經典", "綠玻璃瓶", "拉裙擺女孩", "早期香水", "高濃度酒精", "阿嬤梳妝台"]
+  },
+  {
+    answer: "彈珠汽水",
+    cluesNormal: ["是一種充滿童年回憶的飲品", "通常在老街、夜市或柑仔店（雜貨店）才買得到", "瓶身多為淺綠色或透明的玻璃材質", "瓶口不是用瓶蓋，而是用一顆玻璃珠封住", "喝之前要用附贈的塑膠蓋把珠子用力壓下去", "喝的時候常會被珠子堵住瓶口，發出喀啦喀啦的聲音"],
+    cluesHard: ["童年飲品", "柑仔店", "淺綠玻璃瓶", "玻璃珠封口", "用力壓下去", "喀啦喀啦聲"]
+  },
+  {
+    answer: "豬公撲滿",
+    cluesNormal: ["是一種用來培養儲蓄習慣的物品", "材質通常是半透明的紅色塑膠", "外型是一隻胖胖的動物", "頂部有一個長條形的投幣孔", "大多數沒有開口，存滿了只能用剪刀或菜刀剖開", "肚子上通常會印著「招財進寶」四個金字"],
+    cluesHard: ["儲蓄習慣", "半透明紅塑膠", "胖胖動物", "長條投幣孔", "存滿剖開", "招財進寶"]
+  },
+  {
+    answer: "磁碟片 (軟碟片)",
+    cluesNormal: ["是一種早期的電腦資料儲存媒體", "外觀是正方形的薄型塑膠片", "容量非常小，最常見的只有 1.44 MB", "現在電腦軟體上「存檔」的圖示就是它的樣子", "以前交電腦作業時，每個學生都要自備一片", "最常見的尺寸是 3.5 吋，讀取時會發出喀喀聲"],
+    cluesHard: ["電腦儲存", "正方薄片", "1.44 MB", "存檔圖示", "交電腦作業", "讀取喀喀聲"]
+  },
+  {
+    answer: "電子雞 (塔麻可吉)",
+    cluesNormal: ["是一種在1990年代末期爆紅的玩具", "體積很小，外型通常像一顆蛋", "螢幕是早期的黑白液晶顯示器", "玩家需要在上面餵食、打掃、陪裡面的生物玩耍", "如果太久沒照顧，螢幕裡的寵物就會死掉並出現墓碑", "以前上課時常因為它發出嗶嗶聲而被老師沒收"],
+    cluesHard: ["90年代爆紅", "蛋型外觀", "黑白液晶", "餵食打掃", "死掉變墓碑", "上課被沒收"]
+  },
+  {
+    answer: "Yahoo!奇摩即時通",
+    cluesNormal: ["是一個曾經非常受歡迎的電腦軟體", "主要功能是讓使用者在網路上聊天", "視窗可以設定各種花俏的背景和狀態列", "裡面有著名的「叮咚」功能，可以震動對方的視窗", "會顯示誰「上線中」或「離開」，許多人常隱身偷看", "經典表情符號包含 = = 、 XD 還有大頭貼功能"],
+    cluesHard: ["電腦軟體", "網路聊天", "狀態列", "叮咚震動", "隱身偷看", "經典表情 = ="]
+  },
+  {
+    answer: "尪仔標",
+    cluesNormal: ["是一種台灣早期的兒童童玩", "大小約為硬幣大小，通常是紙板材質", "邊緣呈現波浪狀的圓形", "上面會印有各種卡通圖案、布袋戲人物或生肖", "玩法是將它用力打在地上，把別人的打翻就能贏走", "以前的小孩常收集一大疊放在口袋裡當作戰利品"],
+    cluesHard: ["早期童玩", "硬幣大小", "波浪圓形", "各種圖案", "打翻贏走", "口袋戰利品"]
+  },
+  {
+    answer: "底片相機 (傻瓜相機)",
+    cluesNormal: ["是一項用來記錄影像的設備", "拍照前需要先去照相館買耗材裝進去", "拍完不能馬上看到畫面，也不能刪除重拍", "通常一卷只能拍 24 或 36 張", "拍完後要把裡面的東西捲回來，拿去沖洗才能看到照片", "以前去戶外教學或畢業旅行，學生脖子上常掛一台"],
+    cluesHard: ["記錄影像", "買耗材", "不能刪除", "24 或 36 張", "拿去沖洗", "畢業旅行"]
+  },
+  {
+    answer: "柑仔店 (傳統雜貨店)",
+    cluesNormal: ["是一個充滿人情味的營業場所", "在便利商店還不普及的年代，是大家買東西的首選", "店裡通常擺得密密麻麻，燈光有點昏暗", "門口常會擺著一台扭蛋機或小瑪莉（投幣遊戲機）", "會賣很多一塊錢、五塊錢的零嘴（如橡皮糖、大豬公）", "老闆通常是附近的阿公或阿嬤"],
+    cluesHard: ["營業場所", "便利店前身", "燈光昏暗", "門口小瑪莉", "五元零嘴", "阿公阿嬤"]
+  },
+  {
+    answer: "錄影帶 (VHS)",
+    cluesNormal: ["是一種用來觀看影音的早期產品", "體積比一本書略小，外觀是長方形的黑色塑膠盒", "以前會去「百視達」或路邊的租書店租借它", "播放前需要把它推入專用的播放機裡", "租借規定通常有一條是：「歸還前請先倒帶」", "畫質會因為看太多次而產生雜訊或雪花"],
+    cluesHard: ["觀看影音", "黑色長方盒", "百視達", "推入播放機", "歸還前倒帶", "雜訊雪花"]
+  },
+  {
+    answer: "撥盤式電話",
+    cluesNormal: ["是一種家用的通訊設備", "體積笨重，早年通常是黑色的，後來有綠色或紅色", "機器上面沒有按鍵可以按", "有一個圓形轉盤，上面有 0 到 9 的數字孔", "使用時，要把手指伸進數字孔順時針轉到底，再放開", "如果號碼裡有很多「9」或「0」，打起來會特別耗時間"],
+    cluesHard: ["通訊設備", "笨重無按鍵", "圓形轉盤", "手指伸入", "順時針轉", "數字 9 耗時"]
+  },
+  {
+    answer: "Game Boy",
+    cluesNormal: ["是一款由任天堂在1989年推出的電子產品", "它是史上最暢銷的掌上型遊戲機之一", "機身偏厚重，通常是灰白色的", "螢幕最初只有黃綠色底的四色黑白顯示", "需要裝入四顆三號電池（AA電池）才能遊玩", "上面最經典的遊戲之一是《精靈寶可夢》紅/綠版"],
+    cluesHard: ["電子產品", "掌上遊戲機", "灰白厚重", "黃綠色底", "四顆電池", "精靈寶可夢"]
+  },
+  {
+    answer: "黑膠唱片",
+    cluesNormal: ["是一種用來播放音樂的媒介", "外觀是一個非常大且扁平的圓盤", "表面通常是黑色的，且佈滿了一圈一圈的細微溝槽", "播放時需要放在專門的機器上旋轉", "播放機上有一根帶有「唱針」的臂稈會放在圓盤上", "近年來因為復古風潮，又開始受到年輕人與收藏家喜愛"],
+    cluesHard: ["音樂媒介", "大且扁平", "黑色圓盤", "細微溝槽", "機器旋轉", "帶有唱針"]
+  },
+  {
+    answer: "映像管電視 (老電視)",
+    cluesNormal: ["是以前客廳裡最核心的家電", "重量非常重，體積很大，背面還凸出好大一塊", "早期的機型沒有遙控器，必須走到它前面操作", "切換頻道時要轉動一個會發出「喀喀」聲的轉盤", "螢幕表面是玻璃，常常會產生靜電吸附灰塵", "收訊不好的時候畫面充滿雪花，有時拍一拍機殼就會變好"],
+    cluesHard: ["核心家電", "背面凸出", "無遙控器", "轉盤喀喀聲", "靜電吸灰塵", "拍機殼變好"]
+  },
+  {
+    answer: "擋泥板女神",
+    cluesNormal: ["這是台灣1980至90年代街頭常見的一種特有文化", "通常出現在機車（摩托車）的後方", "最初用途是防止下雨天騎車時，泥水噴濺到後方", "上面通常會印著當時最紅的玉女明星照片", "周慧敏、王祖賢、酒井法子都曾是上面的常客", "這些女星每天跟著機車在馬路上吃廢氣和泥巴"],
+    cluesHard: ["街頭文化", "機車後方", "防泥水噴濺", "玉女明星", "周慧敏王祖賢", "馬路吃廢氣"]
+  },
+  {
+    answer: "萬金油",
+    cluesNormal: ["是一種歷史悠久的居家常備藥品", "裝在非常小巧的六角形玻璃罐或圓形鐵盒裡", "藥膏通常是淡黃色或白色", "塗在皮膚上會有強烈的清涼感", "用途廣泛，可以擦蚊蟲叮咬、頭暈、中暑或肌肉痠痛", "包裝上印有一隻跳躍的老虎圖案"],
+    cluesHard: ["常備藥品", "六角玻璃小罐", "淡黃色藥膏", "強烈清涼感", "頭暈中暑用", "跳躍老虎圖案"]
+  },
+  {
+    answer: "摺疊手機 (貝殼機)",
+    cluesNormal: ["是智慧型手機普及前的一種通訊工具", "外型像蛤蜊一樣，分成上下兩半部", "使用時必須掀開，上半部是螢幕，下半部是數字鍵盤", "講完電話時，「啪」一聲蓋起來的動作非常帥氣", "許多人會在上面掛著一大串誇張的吊飾", "以前最經典的代表機型是 Motorola 的 V3 系列"],
+    cluesHard: ["通訊工具", "蛤蜊外型", "分成上下半部", "掀開使用", "掛誇張吊飾", "Moto V3 系列"]
+  }
+];
+
+export default function App() {
+  // 遊戲狀態管理
+  const [gameMode, setGameMode] = useState(null); // null: 未開始, 'normal': 一般模式, 'hard': 困難模式
+  const [teams, setTeams] = useState([
+    { id: 1, name: '第一組', score: 0 },
+    { id: 2, name: '第二組', score: 0 },
+    { id: 3, name: '第三組', score: 0 },
+    { id: 4, name: '第四組', score: 0 },
+  ]);
+  const [currentQ, setCurrentQ] = useState(0);
+  const [revealed, setRevealed] = useState(0);
+  const [showAns, setShowAns] = useState(false);
+
+  // 當前題目資料
+  const q = questionsData[currentQ];
+
+  // 處理提示開啟
+  const nextClue = () => {
+    if (revealed < 6) setRevealed(revealed + 1);
+  };
+
+  // 處理切換題目
+  const changeQuestion = (dir) => {
+    let newQ = currentQ + dir;
+    if (newQ >= 0 && newQ < questionsData.length) {
+      setCurrentQ(newQ);
+      setRevealed(0);
+      setShowAns(false);
+    }
+  };
+
+  // 分數與隊伍管理
+  const addTeam = () => {
+    const newId = teams.length > 0 ? Math.max(...teams.map(t => t.id)) + 1 : 1;
+    setTeams([...teams, { id: newId, name: `第${teams.length + 1}組`, score: 0 }]);
+  };
+
+  const removeTeam = (id) => {
+    if (window.confirm("確定要刪除這個組別嗎？")) {
+      setTeams(teams.filter(t => t.id !== id));
+    }
+  };
+
+  const updateTeamName = (id, newName) => {
+    setTeams(teams.map(t => t.id === id ? { ...t, name: newName } : t));
+  };
+
+  const updateScore = (id, delta) => {
+    setTeams(teams.map(t => t.id === id ? { ...t, score: t.score + delta } : t));
+  };
+
+  const handleScoreChange = (id, value) => {
+    const val = parseInt(value);
+    setTeams(teams.map(t => t.id === id ? { ...t, score: isNaN(val) ? 0 : val } : t));
+  };
+
+  // 取得當前模式的提示詞陣列
+  const currentClues = gameMode === 'normal' ? q.cluesNormal : q.cluesHard;
+
+  // 開始畫面 (選擇模式)
+  if (!gameMode) {
+    return (
+      <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-4 sm:p-6 font-sans">
+        <div className="max-w-3xl w-full flex flex-col items-center gap-8">
+          <div className="flex items-center gap-3 mb-6">
+            <Trophy className="text-yellow-400 drop-shadow-lg w-12 h-12 sm:w-16 sm:h-16" />
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-slate-800 tracking-wider text-center">猜猜我是誰</h1>
+          </div>
+          
+          <h2 className="text-xl sm:text-2xl text-slate-600 font-bold mb-4">請選擇遊戲難度模式</h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full">
+            {/* 一般模式卡片 */}
+            <button 
+              onClick={() => setGameMode('normal')}
+              className="bg-white border-2 border-indigo-200 hover:border-indigo-500 hover:shadow-xl hover:shadow-indigo-100 p-6 sm:p-8 rounded-3xl transition-all duration-300 group flex flex-col items-center text-center transform hover:-translate-y-1"
+            >
+              <div className="bg-indigo-100 p-4 rounded-full mb-4 group-hover:bg-indigo-500 transition-colors">
+                <BookOpen className="w-10 h-10 text-indigo-600 group-hover:text-white" />
+              </div>
+              <h3 className="text-2xl font-black text-slate-800 mb-2 group-hover:text-indigo-600">一般模式</h3>
+              <p className="text-slate-500 font-medium leading-relaxed">
+                經典玩法。提示詞較長、包含完整的敘述，非常適合暖身與輕鬆搶答。
+              </p>
+            </button>
+
+            {/* 困難模式卡片 */}
+            <button 
+              onClick={() => setGameMode('hard')}
+              className="bg-white border-2 border-rose-200 hover:border-rose-500 hover:shadow-xl hover:shadow-rose-100 p-6 sm:p-8 rounded-3xl transition-all duration-300 group flex flex-col items-center text-center transform hover:-translate-y-1"
+            >
+              <div className="bg-rose-100 p-4 rounded-full mb-4 group-hover:bg-rose-500 transition-colors">
+                <Flame className="w-10 h-10 text-rose-600 group-hover:text-white" />
+              </div>
+              <h3 className="text-2xl font-black text-slate-800 mb-2 group-hover:text-rose-600">困難模式</h3>
+              <p className="text-slate-500 font-medium leading-relaxed">
+                進階挑戰。提示詞極度精簡，只留下少數關鍵字，考驗玩家的極速聯想力！
+              </p>
+            </button>
+          </div>
+          
+          {/* 首頁底部設計者資訊 */}
+          <div className="mt-8 text-slate-400 font-medium text-sm sm:text-base flex items-center gap-2">
+            ✨ 設計者：鍾孟修 職能治療師
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 sm:bg-slate-100 p-2 sm:p-4 md:p-6 font-sans text-slate-800 flex flex-col">
+      {/* 頂部標題列 */}
+      <header className="max-w-7xl mx-auto w-full flex items-center justify-between bg-indigo-600 text-white p-3 sm:p-4 rounded-2xl shadow-lg mb-4 sm:mb-6">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <button 
+            onClick={() => {
+              if (window.confirm("確定要返回首頁嗎？目前的遊戲進度（含分數）將不會保留。")) {
+                setGameMode(null);
+                setCurrentQ(0);
+                setRevealed(0);
+                setShowAns(false);
+                setTeams(teams.map(t => ({ ...t, score: 0 })));
+              }
+            }}
+            className="bg-indigo-500 hover:bg-indigo-400 p-2 sm:p-2.5 rounded-xl transition-colors"
+            title="返回模式選擇"
+          >
+            <Home size={20} />
+          </button>
+          <Trophy className="text-yellow-300 drop-shadow-md w-7 h-7 sm:w-8 sm:h-8 hidden sm:block" />
+          <h1 className="text-lg sm:text-2xl md:text-3xl font-black tracking-wider flex items-center gap-3">
+            猜猜我是誰 
+            <span className={`text-[10px] sm:text-sm px-2.5 py-1 rounded-full font-bold border ${gameMode === 'hard' ? 'bg-rose-500 border-rose-400 text-white shadow-inner shadow-rose-600' : 'bg-blue-500 border-blue-400 text-white shadow-inner shadow-blue-600'}`}>
+              {gameMode === 'hard' ? '困難模式' : '一般模式'}
+            </span>
+          </h1>
+        </div>
+        <div className="text-xs sm:text-sm md:text-base font-bold bg-indigo-800/50 border border-indigo-400/30 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-inner">
+          進度：{currentQ + 1} / {questionsData.length}
+        </div>
+      </header>
+
+      {/* 主要內容區塊 */}
+      <main className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 flex-1">
+        
+        {/* 左側：題目與提示區 */}
+        <div className="lg:col-span-8 flex flex-col gap-4">
+          <div className="bg-white p-4 sm:p-6 rounded-3xl shadow-xl border border-slate-200 relative flex-1 flex flex-col">
+            
+            {/* 題目狀態列 */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-4 sm:mb-6">
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-800 border-b-4 border-indigo-500 pb-1 sm:pb-2 inline-block">
+                第 {currentQ + 1} 題
+              </h2>
+              <div className="flex items-center justify-center w-full sm:w-auto gap-2 bg-indigo-50 px-3 py-2 sm:px-4 rounded-xl text-indigo-800 font-bold border border-indigo-100">
+                <Info size={18} className="text-indigo-500" />
+                已開提示: <span className="text-xl sm:text-2xl mx-1">{revealed}</span> / 6
+              </div>
+            </div>
+
+            {/* 六宮格提示卡 */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8 flex-1 content-start">
+              {currentClues.map((clue, idx) => (
+                <div 
+                  key={idx} 
+                  className={`relative min-h-[70px] sm:min-h-[100px] md:min-h-[120px] rounded-2xl flex items-center justify-center p-3 sm:p-4 transition-all duration-500 ease-out overflow-hidden ${
+                    idx < revealed 
+                      ? 'bg-gradient-to-br from-indigo-50 to-blue-50 border-2 border-indigo-200 shadow-md transform scale-100' 
+                      : 'bg-slate-100 border-2 border-dashed border-slate-300 transform scale-95 opacity-80'
+                  }`}
+                >
+                  {idx < revealed ? (
+                    <span className="text-base sm:text-lg md:text-xl font-bold text-slate-700 text-center leading-relaxed">
+                      <span className="text-indigo-500 mr-2">{idx + 1}.</span>{clue}
+                    </span>
+                  ) : (
+                    <span className="text-4xl sm:text-6xl text-slate-300 font-black opacity-40">?</span>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* 答案揭曉區 */}
+            <div className={`transition-all duration-700 ease-in-out overflow-hidden ${showAns ? 'max-h-64 opacity-100 mb-6 sm:mb-8' : 'max-h-0 opacity-0'}`}>
+              <div className="bg-emerald-100 border-4 border-emerald-400 rounded-2xl p-4 sm:p-6 text-center shadow-inner">
+                <div className="text-emerald-800 font-bold text-base sm:text-lg mb-1 sm:mb-2">🎉 正確答案是 🎉</div>
+                <div className="text-3xl sm:text-4xl md:text-6xl font-black text-emerald-600 tracking-widest">{q.answer}</div>
+              </div>
+            </div>
+
+            {/* 控制面板 (手機雙排、電腦單排) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:flex xl:flex-row items-center justify-between gap-3 sm:gap-4 mt-auto pt-4 border-t border-slate-100">
+              <div className="flex gap-2 w-full xl:w-auto">
+                <button 
+                  onClick={() => changeQuestion(-1)} 
+                  disabled={currentQ === 0} 
+                  className="flex-1 flex items-center justify-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-3 sm:px-4 rounded-xl font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
+                >
+                  <ChevronLeft size={18} /> 上一題
+                </button>
+                <button 
+                  onClick={() => changeQuestion(1)} 
+                  disabled={currentQ === questionsData.length - 1} 
+                  className="flex-1 flex items-center justify-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-3 sm:px-4 rounded-xl font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
+                >
+                  下一題 <ChevronRight size={18} />
+                </button>
+              </div>
+
+              <div className="flex gap-2 sm:gap-3 w-full xl:w-auto">
+                <button 
+                  onClick={nextClue} 
+                  disabled={revealed >= 6 || showAns} 
+                  className="flex-1 flex items-center justify-center gap-1 sm:gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 sm:px-6 rounded-xl font-bold text-base sm:text-lg shadow-lg shadow-indigo-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed transform active:scale-95"
+                >
+                  <ArrowRightCircle size={20} className="sm:w-6 sm:h-6" /> 開啟提示
+                </button>
+                <button 
+                  onClick={() => setShowAns(true)} 
+                  disabled={showAns} 
+                  className="flex-1 flex items-center justify-center gap-1 sm:gap-2 bg-rose-500 hover:bg-rose-600 text-white px-4 py-3 sm:px-6 rounded-xl font-bold text-base sm:text-lg shadow-lg shadow-rose-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed transform active:scale-95"
+                >
+                  <Eye size={20} className="sm:w-6 sm:h-6" /> 看答案
+                </button>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+
+        {/* 右側：計分板 */}
+        <div className="lg:col-span-4 flex flex-col gap-4">
+          <div className="bg-white p-4 sm:p-5 rounded-3xl shadow-xl border border-slate-200 flex flex-col h-full">
+            
+            <div className="flex items-center justify-between mb-4 pb-3 sm:pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Users size={22} className="text-indigo-600" />
+                <h2 className="text-lg sm:text-xl font-black text-slate-800">各組計分板</h2>
+              </div>
+              <button onClick={addTeam} className="flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg text-sm font-bold transition-colors border border-indigo-200">
+                <Plus size={16} /> 新增
+              </button>
+            </div>
+
+            {/* 平板環境 (sm~lg) 自動轉為雙欄，手機(xs)與電腦(lg+)單欄 */}
+            <div className="flex-1 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-4 scrollbar-thin scrollbar-thumb-slate-300 content-start">
+              {teams.map((team) => (
+                <div key={team.id} className="bg-slate-50 border border-slate-200 rounded-2xl p-3 sm:p-4 relative group hover:border-indigo-300 transition-colors shadow-sm">
+                  {/* 刪除組別按鈕 */}
+                  <button onClick={() => removeTeam(team.id)} className="absolute top-2 right-2 sm:top-3 sm:right-3 text-slate-300 hover:text-red-500 md:opacity-0 md:group-hover:opacity-100 transition-opacity bg-white rounded-full p-1 shadow-sm">
+                    <X size={16} />
+                  </button>
+
+                  {/* 隊伍名稱與總分 */}
+                  <div className="flex justify-between items-center mb-3 sm:mb-4 pr-6">
+                    <input
+                      value={team.name}
+                      onChange={(e) => updateTeamName(team.id, e.target.value)}
+                      className="font-bold text-base sm:text-lg text-indigo-800 bg-transparent border-b-2 border-transparent focus:border-indigo-400 focus:outline-none w-[50%] px-1 transition-colors"
+                      placeholder="輸入隊名"
+                    />
+                    <div className="flex items-end gap-1">
+                      <input
+                        type="number"
+                        value={team.score}
+                        onChange={(e) => handleScoreChange(team.id, e.target.value)}
+                        className="text-3xl sm:text-4xl font-black text-slate-800 w-16 sm:w-20 text-right bg-white border border-slate-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 rounded-lg px-2 py-1 transition-all"
+                      />
+                      <span className="text-slate-500 text-sm sm:text-base font-bold mb-1.5 sm:mb-2">分</span>
+                    </div>
+                  </div>
+
+                  {/* 給分操作區 */}
+                  <div className="space-y-2 sm:space-y-3">
+                    <div>
+                      <div className="text-[11px] sm:text-xs text-slate-500 font-bold mb-1.5 flex items-center gap-1">
+                        🏆 依答對順序給分：
+                      </div>
+                      <div className="grid grid-cols-6 gap-1 sm:gap-1.5">
+                        {[6, 5, 4, 3, 2, 1].map(pts => (
+                          <button
+                            key={pts}
+                            onClick={() => updateScore(team.id, pts)}
+                            className="bg-emerald-100 hover:bg-emerald-400 hover:text-white text-emerald-800 rounded-lg py-2 sm:py-1.5 text-xs sm:text-sm font-black transition-all active:scale-90"
+                            title={`給予 ${pts} 分`}
+                          >
+                            +{pts}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div className="flex gap-2 pt-2 border-t border-slate-200">
+                      <button
+                        onClick={() => updateScore(team.id, 1)}
+                        className="flex-1 flex items-center justify-center gap-1 bg-blue-50 hover:bg-blue-500 hover:text-white text-blue-700 rounded-lg py-2 sm:py-1.5 text-xs sm:text-sm font-bold transition-colors border border-blue-200 hover:border-blue-500 active:scale-95"
+                      >
+                         加分 (+1)
+                      </button>
+                      <button
+                        onClick={() => updateScore(team.id, -1)}
+                        className="flex-1 flex items-center justify-center gap-1 bg-red-50 hover:bg-red-500 hover:text-white text-red-700 rounded-lg py-2 sm:py-1.5 text-xs sm:text-sm font-bold transition-colors border border-red-200 hover:border-red-500 active:scale-95"
+                      >
+                         扣分 (-1)
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              
+              {teams.length === 0 && (
+                <div className="col-span-1 sm:col-span-2 lg:col-span-1 text-center text-slate-400 py-10 font-medium flex flex-col items-center gap-2">
+                  <Users size={48} className="opacity-20" />
+                  目前沒有組別，請點擊上方「新增」按鈕。
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+      </main>
+
+      {/* 遊戲畫面底部設計者資訊 */}
+      <footer className="max-w-7xl mx-auto w-full text-center pt-4 sm:pt-6 pb-2 text-slate-400 font-medium text-xs sm:text-sm">
+        設計者：鍾孟修 職能治療師
+      </footer>
+    </div>
+  );
+}
